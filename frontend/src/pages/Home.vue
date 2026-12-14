@@ -323,7 +323,7 @@
       <EmptyState v-else-if="!upcomingEvents.length" title="No events on the radar" message="Check back soon for upcoming Yantra sessions." />
       <div v-else class="events-stack">
         <div v-for="event in upcomingEvents" :key="event.id" class="ev reveal">
-          <div class="ev-cal"><div class="ev-day">{{ new Date(event.date).getDate() }}</div><div class="ev-mo">{{ new Date(event.date).toLocaleString(undefined, { month: 'short' }) }}</div></div>
+          <div class="ev-cal"><div class="ev-day">{{ eventDatePart(event.date, { day: 'numeric' }) }}</div><div class="ev-mo">{{ eventDatePart(event.date, { month: 'short' }) }}</div></div>
           <div><div class="ev-type">{{ event.category || 'Event' }}</div><div class="ev-name">{{ event.title }}</div><div class="ev-info">{{ event.location }} <span v-if="event.description">| {{ event.description }}</span></div></div>
           <a v-if="event.registration_url" :href="event.registration_url" target="_blank" rel="noopener" class="btn btn-amber" style="font-size:0.62rem;padding:9px 16px;white-space:nowrap;">Register</a>
           <RouterLink v-else to="/events" class="btn btn-ghost" style="font-size:0.62rem;padding:9px 16px;white-space:nowrap;">Details</RouterLink>
@@ -361,10 +361,12 @@ useScrollReveal()
 const upcomingEvents = ref([])
 const upcomingLoading = ref(true)
 const upcomingError = ref('')
+const eventInstant = (value) => new Date(value.endsWith('Z') ? value : `${value}Z`)
+const eventDatePart = (value, options) => eventInstant(value).toLocaleString('en-IN', { ...options, timeZone: 'Asia/Kolkata' })
 onMounted(async () => {
   try {
     const { data } = await apiClient.get('/events')
-    upcomingEvents.value = data.filter((event) => new Date(event.date) >= new Date()).slice(0, 3)
+    upcomingEvents.value = data.filter((event) => eventInstant(event.date) >= new Date()).slice(0, 3)
   } catch (error) { upcomingError.value = error.response?.data?.error || 'Upcoming events could not be loaded.' }
   finally { upcomingLoading.value = false }
 })

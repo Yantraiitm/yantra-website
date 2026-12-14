@@ -89,7 +89,7 @@ const loadError = ref('')
 const instagramLoading = ref(true)
 const registrationForms = reactive({})
 let instagramTimer
-const formatDate = (date) => new Date(date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const formatDate = (date) => new Date(date.endsWith('Z') ? date : `${date}Z`).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 const statusTone = (status) => status === 'open' ? 'info' : (status === 'full' ? 'warning' : 'muted')
 async function registerForEvent(event) {
   const form = registrationForms[event.id]

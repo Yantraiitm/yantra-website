@@ -149,8 +149,9 @@ async function editMember(item) {
   await nextTick(); memberEditor.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 async function editEvent(item) {
-  const localDate = new Date(item.date)
-  const offsetDate = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+  // API/DB event timestamps are UTC; datetime-local expects a wall-clock value.
+  const utcDate = new Date(item.date.endsWith('Z') ? item.date : `${item.date}Z`)
+  const offsetDate = utcDate.toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).slice(0, 16)
   Object.assign(eventForm, { ...item, date: offsetDate })
   if (eventPanel.value) eventPanel.value.open = true
   await nextTick(); eventEditor.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -200,7 +201,8 @@ async function saveImage() {
 }
 async function saveEvent() {
   try {
-    const data = { ...eventForm, date: new Date(eventForm.date).toISOString(), max_attendees: eventForm.max_attendees === '' ? null : (eventForm.max_attendees ?? null) }
+    // Preserve the admin-entered IST wall time by sending its explicit UTC+05:30 offset.
+    const data = { ...eventForm, date: `${eventForm.date}:00+05:30`, max_attendees: eventForm.max_attendees === '' ? null : (eventForm.max_attendees ?? null) }
     if (data.id) await apiClient.put(`/events/${data.id}`, data); else await apiClient.post('/events', data)
     fresh(eventForm, { id: null, title: '', date: '', category: '', location: '', description: '', image_url: '', registration_url: '', max_attendees: null }); isError.value = false; message.value = 'Event saved.'; await loadContent()
   } catch (error) { reportError(error) }
@@ -238,6 +240,7 @@ async function remove(endpoint, id, list) {
 }
 .editor { display: grid; gap: 10px; align-content: start; }
 .editor input, .editor textarea { width: 100%; padding: 10px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.editor input[type="datetime-local"] { color-scheme: dark; }
 .editor-message { margin-top: 18px; }
 .editor-error { color: #fb7185; }
 .managed-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); }
