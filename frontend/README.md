@@ -94,7 +94,7 @@ connection string in a `VITE_` variable.
 Public team and gallery assets are served from the public Supabase Storage
 bucket. Set `VITE_SUPABASE_URL` and, optionally, `VITE_SUPABASE_STORAGE_BUCKET`
 (defaults to `yantra-media`) in the Netlify build environment. These are public
-asset settings; never put the service role key in the frontend.
+asset settings; never put the Supabase secret key in the frontend.
 
 ## 📚 Available Scripts
 

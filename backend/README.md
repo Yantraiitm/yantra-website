@@ -53,17 +53,17 @@ still be migrated if it contains the content you need.
 
 Create a **public** bucket named `yantra-media` in Supabase Storage. Public
 means visitors can view image URLs; uploads and deletes still use the private
-server-side service role key. Supabase describes this public-bucket behavior in
+server-side secret API key. Supabase describes this public-bucket behavior in
 its [Storage docs](https://supabase.com/docs/guides/storage/buckets/fundamentals).
 
 Set these backend environment variables in local `backend/.env` and in the
 Render backend service:
 
 - `SUPABASE_URL`: the project URL, such as `https://<project-ref>.supabase.co`
-- `SUPABASE_SERVICE_ROLE_KEY`: the secret server-side service role key
+- `SUPABASE_SECRET_KEY`: the server-side secret API key (`sb_secret_...`)
 - `SUPABASE_STORAGE_BUCKET=yantra-media`
 
-Never put the service role key in Netlify or a `VITE_` variable. From the
+Never put the secret key in Netlify or a `VITE_` variable. From the
 repository root, after the bucket and backend variables are ready, run:
 
 ```powershell

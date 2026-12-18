@@ -24,11 +24,11 @@ def _settings():
         return os.environ.get(name, default)
 
     base_url = setting('SUPABASE_URL').rstrip('/')
-    secret = setting('SUPABASE_SERVICE_ROLE_KEY')
+    secret = setting('SUPABASE_SECRET_KEY')
     bucket = setting('SUPABASE_STORAGE_BUCKET', 'yantra-media') or 'yantra-media'
     if not base_url or not secret:
         raise StorageConfigurationError(
-            'Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the backend to enable persistent image uploads.'
+            'Set SUPABASE_URL and SUPABASE_SECRET_KEY on the backend to enable persistent image uploads.'
         )
     return base_url, secret, bucket
 
@@ -47,7 +47,6 @@ def upload_bytes(object_key, contents, content_type, upsert=True):
         data=contents,
         headers={
             'apikey': secret,
-            'Authorization': f'Bearer {secret}',
             'Content-Type': content_type or 'application/octet-stream',
             'x-upsert': 'true' if upsert else 'false',
         },
@@ -72,7 +71,6 @@ def delete_object(object_key):
         data=payload,
         headers={
             'apikey': secret,
-            'Authorization': f'Bearer {secret}',
             'Content-Type': 'application/json',
         },
         method='DELETE',
