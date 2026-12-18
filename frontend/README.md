@@ -83,11 +83,13 @@ All original CSS styling has been preserved and migrated to `src/styles/style.cs
 Create a `.env.local` file:
 
 ```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_public_key
 VITE_API_BASE_URL=http://localhost:5000
 VITE_ENVIRONMENT=development
 ```
+
+The frontend talks to the Flask API. Supabase PostgreSQL is configured only
+on the backend through its private `DATABASE_URL`; never put the database
+connection string in a `VITE_` variable.
 
 ## 📚 Available Scripts
 
@@ -145,21 +147,13 @@ await apiClient.delete(`/blog/${id}`)
 
 ## 🔐 Authentication
 
-Uses Supabase Auth with JWT tokens:
+Authentication is handled by the Flask API:
 ```javascript
-import { authService } from '@/services/supabase'
+import { authService } from '@/services/auth'
 
-// Sign up
-await authService.signUp(email, password)
-
-// Sign in
-const session = await authService.signIn(email, password)
-
-// Get current user
-const user = await authService.getCurrentUser()
-
-// Sign out
-await authService.signOut()
+const session = await authService.login(email, password)
+await authService.getCurrentUser()
+authService.logout()
 ```
 
 ## 📦 Dependencies
@@ -169,7 +163,7 @@ await authService.signOut()
 - **Vue Router** - Official router for Vue
 - **Pinia** - Vue state management
 - **Axios** - HTTP client
-- **Supabase** - Backend & database
+- **Flask API** - Authentication and app data API
 
 ## 🎯 Features
 
@@ -191,8 +185,6 @@ npm run build
 ```
 
 Environment variables in Vercel dashboard:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
 - `VITE_API_BASE_URL`
 
 ### Netlify

@@ -12,14 +12,30 @@ from resources.team import team_bp
 from resources.gallery import gallery_bp
 from resources.uploads import uploads_bp
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 def create_app():
+    # Local development reads backend/.env; Render's environment variables take precedence.
+    load_dotenv(Path(__file__).with_name('.env'))
     app = Flask(__name__)
     
     # Configuration
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-key-yantra')
     app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///yantra.db'
+    # Do not silently create a fresh SQLite database during a deploy.
+    database_url = os.environ.get('DATABASE_URL', '').strip()
+    if not database_url:
+        raise RuntimeError('DATABASE_URL is required. Set it to the Supabase PostgreSQL connection URL.')
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace('postgres://', 'postgresql+psycopg://', 1)
+    elif database_url.startswith('postgresql://'):
+        database_url = database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
+    if not database_url.startswith('postgresql+'):
+        raise RuntimeError('DATABASE_URL must point to the Supabase PostgreSQL database.')
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
     app.config['SECURITY_PASSWORD_HASH'] = 'pbkdf2_sha512'
     app.config['SECURITY_PASSWORD_SALT'] = os.environ.get('SECRET_KEY', 'yantra-salt')
     app.config['SECURITY_REGISTERABLE'] = False

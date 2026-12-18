@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import func, text
+from sqlalchemy import func
 
 from extensions import db
 from models import Event, EventRegistration
@@ -92,12 +92,16 @@ class EventService:
 
     @staticmethod
     def register(event, data):
-        # SQLite's immediate write lock keeps simultaneous requests from exceeding capacity.
+        # Serialize registrations per event so simultaneous requests cannot exceed capacity.
         event_id = event.id
         email = data['email'].strip().lower()
         db.session.rollback()
-        db.session.execute(text('BEGIN IMMEDIATE'))
-        event = db.session.get(Event, event_id)
+        if db.engine.dialect.name == 'sqlite':
+            # SQLite has no row locks, so acquire its write lock before checking capacity.
+            db.session.connection().exec_driver_sql('BEGIN IMMEDIATE')
+            event = db.session.get(Event, event_id)
+        else:
+            event = Event.query.filter_by(id=event_id).with_for_update().first()
         if not event:
             db.session.rollback()
             raise RegistrationConflict('Event not found.')
