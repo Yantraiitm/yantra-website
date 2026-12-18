@@ -21,10 +21,14 @@
         <EmptyState v-else-if="!events.length" title="No events on the board"
           message="Check back soon for upcoming Yantra sessions." />
         <div v-if="!loading && !loadError && events.length" class="event-grid">
-          <article v-for="event in events" :key="event.id" class="card event-card">
+          <template v-for="(event, index) in orderedEvents" :key="event.id">
+          <h3 v-if="index === 0 && upcomingEvents.length" class="event-group-title">Upcoming events</h3>
+          <h3 v-if="index === upcomingEvents.length && pastEvents.length" class="event-group-title">Past events</h3>
+          <article class="card event-card" :class="{ 'event-card-live': eventPhaseFor(event) === 'live' }">
             <img v-if="event.image_url" :src="event.image_url" :alt="event.title">
             <div class="event-meta">{{ event.category || 'Event' }} · {{ formatDate(event.date) }}</div>
-            <StatusBadge :tone="statusTone(event.registration_status)" :label="event.registration_status" />
+            <span v-if="eventPhaseFor(event) === 'live'" class="live-badge"><span class="live-dot"></span>LIVE</span>
+            <StatusBadge v-else :tone="statusTone(event.registration_status)" :label="event.registration_status" />
             <h3>{{ event.title }}</h3>
             <p v-if="event.location">{{ event.location }}</p>
             <p>{{ event.description }}</p>
@@ -58,6 +62,7 @@
                 :label="registrationForms[event.id].message" />
             </form>
           </article>
+          </template>
         </div>
         <div class="content-section-head insta-heading">
           <span class="tag">// Latest updates</span>
@@ -75,8 +80,9 @@
   </div>
 </template>
 <script setup>
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import apiClient from '../services/api'
+import { compareEventDates, eventInstant, eventPhase } from '../services/eventTime'
 import { useScrollReveal } from '../composables/useScrollReveal'
 import RoboticsLoader from '../components/RoboticsLoader.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -89,7 +95,17 @@ const loadError = ref('')
 const instagramLoading = ref(true)
 const registrationForms = reactive({})
 let instagramTimer
-const formatDate = (date) => new Date(date.endsWith('Z') ? date : `${date}Z`).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+const clockNow = ref(Date.now())
+let eventClockTimer
+const eventPhaseFor = (event) => eventPhase(event, clockNow.value)
+const upcomingEvents = computed(() => events.value
+  .filter((event) => eventPhaseFor(event) !== 'past')
+  .sort(compareEventDates))
+const pastEvents = computed(() => events.value
+  .filter((event) => eventPhaseFor(event) === 'past')
+  .sort((first, second) => compareEventDates(second, first)))
+const orderedEvents = computed(() => [...upcomingEvents.value, ...pastEvents.value])
+const formatDate = (date) => `${eventInstant(date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} IST`
 const statusTone = (status) => status === 'open' ? 'info' : (status === 'full' ? 'warning' : 'muted')
 async function registerForEvent(event) {
   const form = registrationForms[event.id]
@@ -106,6 +122,7 @@ async function registerForEvent(event) {
   } finally { form.submitting = false }
 }
 onMounted(() => {
+  eventClockTimer = setInterval(() => { clockNow.value = Date.now() }, 15000)
   const existingScript = document.querySelector('script[src*="elfsight"]')
   if (existingScript) {
     instagramTimer = setTimeout(() => { instagramLoading.value = false }, 2500)
@@ -121,7 +138,7 @@ onMounted(() => {
     data.forEach((event) => { registrationForms[event.id] = { name: '', email: '', phone: '', submitting: false, message: '', isError: false, confirmation: null } })
   }).catch((error) => { loadError.value = error.response?.data?.error || 'Events could not be loaded. Please refresh the page.' }).finally(() => { loading.value = false })
 })
-onUnmounted(() => clearTimeout(instagramTimer))
+onUnmounted(() => { clearTimeout(instagramTimer); clearInterval(eventClockTimer) })
 </script>
 <style scoped>
 .event-grid {
@@ -129,6 +146,13 @@ onUnmounted(() => clearTimeout(instagramTimer))
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
   align-items: start;
+}
+.event-group-title {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  color: var(--text-primary);
+  font: 1.45rem 'Bebas Neue', sans-serif;
+  letter-spacing: .06em;
 }
 
 .event-card {
@@ -144,6 +168,21 @@ onUnmounted(() => clearTimeout(instagramTimer))
   border-color: rgba(34,211,238,.2);
   background: linear-gradient(155deg,rgba(34,211,238,.055),transparent 38%),var(--bg-card);
 }
+.event-card-live { border-color: rgba(248, 75, 75, .65); box-shadow: 0 0 24px rgba(248, 75, 75, .1); }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 5px 10px;
+  border: 1px solid rgba(248, 75, 75, .55);
+  border-radius: 99px;
+  color: #ff5a5f;
+  background: rgba(248, 75, 75, .12);
+  font: .72rem 'Share Tech Mono', monospace;
+  letter-spacing: .08em;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 9px currentColor; }
 .event-card::-webkit-scrollbar { width: 6px; }
 .event-card::-webkit-scrollbar-thumb { background: rgba(34,211,238,.42); border-radius: 9px; }
 .event-card::-webkit-scrollbar-track { background: rgba(148,163,184,.08); }

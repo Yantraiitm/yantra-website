@@ -986,6 +986,7 @@ footer {
 .event-date { color: var(--text-muted); font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .ev-name { font-size: 1.45rem; }
 .ev-info { color: var(--text-dim); font-size: 0.88rem; }
+.event-live-label { margin-left: 8px; color: #ff5a5f; font: .7rem 'DM Mono', monospace; letter-spacing: .08em; }
 
 .cta-box,
 .join-section,

@@ -324,7 +324,7 @@
       <div v-else class="events-stack">
         <div v-for="event in upcomingEvents" :key="event.id" class="ev reveal">
           <div class="ev-cal"><div class="ev-day">{{ eventDatePart(event.date, { day: 'numeric' }) }}</div><div class="ev-mo">{{ eventDatePart(event.date, { month: 'short' }) }}</div></div>
-          <div><div class="ev-type">{{ event.category || 'Event' }}</div><div class="ev-name">{{ event.title }}</div><div class="ev-info">{{ event.location }} <span v-if="event.description">| {{ event.description }}</span></div></div>
+          <div><div class="ev-type">{{ event.category || 'Event' }} <span v-if="eventPhaseFor(event) === 'live'" class="event-live-label">LIVE</span></div><div class="ev-name">{{ event.title }}</div><div class="ev-info">{{ event.location }} <span v-if="event.description">| {{ event.description }}</span></div></div>
           <a v-if="event.registration_url" :href="event.registration_url" target="_blank" rel="noopener" class="btn btn-amber" style="font-size:0.62rem;padding:9px 16px;white-space:nowrap;">Register</a>
           <RouterLink v-else to="/events" class="btn btn-ghost" style="font-size:0.62rem;padding:9px 16px;white-space:nowrap;">Details</RouterLink>
         </div>
@@ -352,22 +352,31 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import { useScrollReveal } from '../composables/useScrollReveal.js'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import apiClient from '../services/api'
+import { compareEventDates, eventInstant, eventPhase } from '../services/eventTime'
 import RoboticsLoader from '../components/RoboticsLoader.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import EmptyState from '../components/EmptyState.vue'
 useScrollReveal()
-const upcomingEvents = ref([])
+const allEvents = ref([])
 const upcomingLoading = ref(true)
 const upcomingError = ref('')
-const eventInstant = (value) => new Date(value.endsWith('Z') ? value : `${value}Z`)
+const clockNow = ref(Date.now())
+let eventClockTimer
+const eventPhaseFor = (event) => eventPhase(event, clockNow.value)
+const upcomingEvents = computed(() => allEvents.value
+  .filter((event) => eventPhaseFor(event) !== 'past')
+  .sort(compareEventDates)
+  .slice(0, 3))
 const eventDatePart = (value, options) => eventInstant(value).toLocaleString('en-IN', { ...options, timeZone: 'Asia/Kolkata' })
 onMounted(async () => {
+  eventClockTimer = setInterval(() => { clockNow.value = Date.now() }, 15000)
   try {
     const { data } = await apiClient.get('/events')
-    upcomingEvents.value = data.filter((event) => eventInstant(event.date) >= new Date()).slice(0, 3)
+    allEvents.value = data
   } catch (error) { upcomingError.value = error.response?.data?.error || 'Upcoming events could not be loaded.' }
   finally { upcomingLoading.value = false }
 })
+onUnmounted(() => clearInterval(eventClockTimer))
 </script>
