@@ -57,6 +57,7 @@
 import { RouterLink } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import apiClient from '../services/api'
+import { mediaUrl } from '../services/media'
 import { useScrollReveal } from '../composables/useScrollReveal'
 import RoboticsLoader from '../components/RoboticsLoader.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -185,7 +186,7 @@ const legacyTeamMembers = [
     description: 'Data Science member interested in applying deep learning concepts to drone systems and building indigenous autonomous solutions.',
     skills: ['Deep Learning', 'Drones', 'AI Systems'],
   },
-]
+].map((member) => ({ ...member, image: mediaUrl(member.image) }))
 const teamMembers = ref(legacyTeamMembers)
 const teamLoading = ref(true)
 const teamError = ref('')

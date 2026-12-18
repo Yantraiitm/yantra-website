@@ -49,9 +49,35 @@ If the live database was only on Render's ephemeral filesystem and is already
 gone, no migration tool can recover those lost rows. The local SQLite file can
 still be migrated if it contains the content you need.
 
-Image files uploaded to `backend/uploads` are filesystem assets, not database
-rows, so this database migration does not copy the files themselves. The rows
-and image URLs will be preserved; move those files to Supabase Storage or
-another persistent file store separately if those uploads must survive Render
-restarts too. Static images under `frontend/public` are already part of the
-frontend deployment.
+## Move team and gallery images to Supabase Storage
+
+Create a **public** bucket named `yantra-media` in Supabase Storage. Public
+means visitors can view image URLs; uploads and deletes still use the private
+server-side service role key. Supabase describes this public-bucket behavior in
+its [Storage docs](https://supabase.com/docs/guides/storage/buckets/fundamentals).
+
+Set these backend environment variables in local `backend/.env` and in the
+Render backend service:
+
+- `SUPABASE_URL`: the project URL, such as `https://<project-ref>.supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY`: the secret server-side service role key
+- `SUPABASE_STORAGE_BUCKET=yantra-media`
+
+Never put the service role key in Netlify or a `VITE_` variable. From the
+repository root, after the bucket and backend variables are ready, run:
+
+```powershell
+python -m pip install -r backend/requirements.txt
+python backend/migrate_images_to_supabase.py
+```
+
+The script uploads images from `backend/uploads`, `frontend/public/img/team`,
+and `frontend/public/img/gallery`, then updates matching team, gallery, event,
+and blog image URLs in Supabase Postgres. It can be rerun safely. Other media
+such as gallery videos stay in the frontend deployment.
+
+In Netlify, set the public build variables `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_STORAGE_BUCKET=yantra-media`, then redeploy the frontend. The
+gallery and team pages will resolve their bundled `/img/team/...` and
+`/img/gallery/...` paths to Supabase Storage URLs. New admin image uploads also
+go directly to the bucket, and the database stores the resulting public URL.

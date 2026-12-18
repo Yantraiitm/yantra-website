@@ -1,9 +1,10 @@
-from pathlib import Path
 from uuid import uuid4
 
-from flask import Blueprint, current_app, jsonify, request, url_for
+from flask import Blueprint, current_app, jsonify, request
 from flask_security import auth_required, roles_accepted
 from werkzeug.utils import secure_filename
+
+from services.supabase_storage import StorageConfigurationError, StorageRequestError, upload_bytes
 
 uploads_bp = Blueprint('uploads', __name__)
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png'}
@@ -29,8 +30,12 @@ def upload():
     if not (valid_jpeg if extension in {'jpg', 'jpeg'} else valid_png):
         return jsonify({'error': 'The file contents do not match its image type.'}), 400
 
-    upload_dir = Path(current_app.root_path) / 'uploads'
-    upload_dir.mkdir(parents=True, exist_ok=True)
     filename = f'{uuid4().hex}.{extension}'
-    uploaded.save(upload_dir / filename)
-    return jsonify({'image_url': url_for('uploaded_file', filename=filename, _external=True)}), 201
+    try:
+        image_url = upload_bytes(f'uploads/{filename}', uploaded.read(), uploaded.mimetype)
+    except StorageConfigurationError as error:
+        return jsonify({'error': str(error)}), 503
+    except StorageRequestError:
+        current_app.logger.exception('Supabase Storage upload failed')
+        return jsonify({'error': 'Image upload failed. Please try again.'}), 502
+    return jsonify({'image_url': image_url}), 201

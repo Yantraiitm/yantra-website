@@ -47,35 +47,35 @@
           <h2 class="section-title reveal" style="margin-bottom:24px;">Workshop Sessions</h2>
           <div class="gallery-grid-main" style="margin-bottom:48px;">
             <div class="gallery-item-main large reveal">
-              <img src="/img/gallery/workshop_1.jpeg" alt="Drone Workshop">
+              <img :src="mediaUrl('/img/gallery/workshop_1.jpeg')" alt="Drone Workshop">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Drone Workshop at 8 maratha LI</div>
                 <div class="gallery-overlay-sub">2025 · 20 participants</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Workshop_4.png" alt="The ePlane Company CDO">
+              <img :src="mediaUrl('/img/gallery/Workshop_4.png')" alt="The ePlane Company CDO">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">The ePlane Company CDO</div>
                 <div class="gallery-overlay-sub">2026 · Discussion</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Workshop_3.jpeg" alt="Online Workshop">
+              <img :src="mediaUrl('/img/gallery/Workshop_3.jpeg')" alt="Online Workshop">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Online Workshop</div>
                 <div class="gallery-overlay-sub">2025 · Intro to</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Workshop_2(1).jpeg" alt="Workshop @paradox">
+              <img :src="mediaUrl('/img/gallery/Workshop_2(1).jpeg')" alt="Workshop @paradox">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Workshop @paradox</div>
                 <div class="gallery-overlay-sub">2025 · Brainstorm</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Workshop_5.jpeg" alt="Robotics for students">
+              <img :src="mediaUrl('/img/gallery/Workshop_5.jpeg')" alt="Robotics for students">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Robotics for students</div>
                 <div class="gallery-overlay-sub">2025 · Hands-on</div>
@@ -89,28 +89,28 @@
           <h2 class="section-title reveal" style="margin-bottom:24px;">Robot Builds</h2>
           <div class="gallery-grid-main" style="margin-bottom:48px;">
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/proj_1.jpg" alt="Dice Ball">
+              <img :src="mediaUrl('/img/gallery/proj_1.jpg')" alt="Dice Ball">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Dice Ball</div>
                 <div class="gallery-overlay-sub">IIT Kanpur HIVE lab</div>
               </div>
             </div>
             <div class="gallery-item-main large reveal">
-              <img src="/img/gallery/proj_3.jpg" alt="Working on swarings">
+              <img :src="mediaUrl('/img/gallery/proj_3.jpg')" alt="Working on swarings">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Working on swarings</div>
                 <div class="gallery-overlay-sub">IIT Kanpur HIVE lab</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/proj_2.jpg" alt="VR mouth Tracker">
+              <img :src="mediaUrl('/img/gallery/proj_2.jpg')" alt="VR mouth Tracker">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">VR mouth Tracker</div>
                 <div class="gallery-overlay-sub">IIT Kanpur HIVE lab</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/proj_4.jpg" alt="Custom PCB v2">
+              <img :src="mediaUrl('/img/gallery/proj_4.jpg')" alt="Custom PCB v2">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Custom PCB v2</div>
                 <div class="gallery-overlay-sub">IIT Kanpur HIVE lab</div>
@@ -159,28 +159,28 @@
           <h2 class="section-title reveal" style="margin-bottom:24px;">Team Activities</h2>
           <div class="gallery-grid-main">
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Team_2.jpeg" alt="Meetup with Ms Bharti @ IITK">
+              <img :src="mediaUrl('/img/gallery/Team_2.jpeg')" alt="Meetup with Ms Bharti @ IITK">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Meetup with Ms Bharti @ IITK</div>
                 <div class="gallery-overlay-sub"></div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Team_3.jpeg" alt="Meetup @ paradox">
+              <img :src="mediaUrl('/img/gallery/Team_3.jpeg')" alt="Meetup @ paradox">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Meetup @ paradox</div>
                 <div class="gallery-overlay-sub"></div>
               </div>
             </div>
             <div class="gallery-item-main large reveal">
-              <img src="/img/gallery/Team_1.jpeg" alt="RRCC Backend">
+              <img :src="mediaUrl('/img/gallery/Team_1.jpeg')" alt="RRCC Backend">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">RRCC Backend</div>
                 <div class="gallery-overlay-sub">updating backend</div>
               </div>
             </div>
             <div class="gallery-item-main reveal">
-              <img src="/img/gallery/Team_4.jpeg" alt="Meetup with Prof Jankiraman">
+              <img :src="mediaUrl('/img/gallery/Team_4.jpeg')" alt="Meetup with Prof Jankiraman">
               <div class="gallery-overlay">
                 <div class="gallery-overlay-title">Meetup with Prof Jankiraman</div>
                 <div class="gallery-overlay-sub"></div>
@@ -198,6 +198,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import apiClient from '../services/api'
+import { mediaUrl } from '../services/media'
 import { useScrollReveal } from '../composables/useScrollReveal'
 import RoboticsLoader from '../components/RoboticsLoader.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -217,20 +218,20 @@ const visibleManagedImages = computed(() => activeFilter.value === 'all' ? manag
 onMounted(async () => {
   try { const { data } = await apiClient.get('/gallery'); managedImages.value = data } catch (error) { galleryError.value = error.response?.data?.error || 'Managed gallery images could not be loaded.' } finally { galleryLoading.value = false }
 })
-const roboDominionPoster = '/img/gallery/robo-dominion/A.jpeg'
+const roboDominionPoster = mediaUrl('/img/gallery/robo-dominion/A.jpeg')
 const roboDominionImages = [
-  { name: 'A', src: '/img/gallery/robo-dominion/A.jpeg', alt: 'Robo Dominion photo A' },
-  { name: 'B', src: '/img/gallery/robo-dominion/B.jpeg', alt: 'Robo Dominion photo B' },
+  { name: 'A', src: mediaUrl('/img/gallery/robo-dominion/A.jpeg'), alt: 'Robo Dominion photo A' },
+  { name: 'B', src: mediaUrl('/img/gallery/robo-dominion/B.jpeg'), alt: 'Robo Dominion photo B' },
 ]
 const roboDominionVideos = Array.from({ length: 7 }, (_, index) => ({
   name: `${index + 1}`,
   src: `/img/gallery/robo-dominion/${index + 1}.mp4`,
 }))
 const otherCompetitionImages = [
-  { src: '/img/gallery/Comp_1.jpeg', alt: 'Competition highlight 1', title: 'RRCC' },
-  { src: '/img/gallery/Comp_2.jpeg', alt: 'Competition highlight 2', title: 'RRCC' },
-  { src: '/img/gallery/Comp_3.png', alt: 'Competition highlight 3', title: 'RRCC' },
-  { src: '/img/gallery/Comp_5.jpeg', alt: 'Competition highlight 4', title: 'RRCC' },
+  { src: mediaUrl('/img/gallery/Comp_1.jpeg'), alt: 'Competition highlight 1', title: 'RRCC' },
+  { src: mediaUrl('/img/gallery/Comp_2.jpeg'), alt: 'Competition highlight 2', title: 'RRCC' },
+  { src: mediaUrl('/img/gallery/Comp_3.png'), alt: 'Competition highlight 3', title: 'RRCC' },
+  { src: mediaUrl('/img/gallery/Comp_5.jpeg'), alt: 'Competition highlight 4', title: 'RRCC' },
 ]
 const tabs = [
   { value: 'all', label: 'All' },
