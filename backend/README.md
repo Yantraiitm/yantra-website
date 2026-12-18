@@ -71,10 +71,12 @@ python -m pip install -r backend/requirements.txt
 python backend/migrate_images_to_supabase.py
 ```
 
-The script uploads images from `backend/uploads`, `frontend/public/img/team`,
-and `frontend/public/img/gallery`, then updates matching team, gallery, event,
-and blog image URLs in Supabase Postgres. It can be rerun safely. Other media
-such as gallery videos stay in the frontend deployment.
+The script uploads local images it finds in `backend/uploads`,
+`frontend/public/img/team`, and `frontend/public/img/gallery`, then updates
+matching team, gallery, event, and blog image URLs in Supabase Postgres. The
+team and gallery source images were removed from `frontend/public` after their
+successful upload; they now load from Supabase Storage. Other media such as
+gallery videos stay in the frontend deployment.
 
 In Netlify, set the public build variables `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_STORAGE_BUCKET=yantra-media`, then redeploy the frontend. The
